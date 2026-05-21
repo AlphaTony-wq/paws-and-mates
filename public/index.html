@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paws & Mates — Vétérinaires, Dog Sitters & Services Animaliers en France, Suisse et Belgique</title>
+    <meta name="description" content="Trouvez vétérinaires, toiletteurs, dog sitters, dresseurs et pensions pour votre animal en France, Suisse et Belgique. 3200+ prestataires vérifiés.">
+    <meta name="keywords" content="vétérinaire, dog sitter, toiletteur, pension animaux, dresseur chien, comportementaliste, ostéopathe animal, France, Suisse, Belgique">
+    <meta property="og:title" content="Paws & Mates — Services Animaliers">
+    <meta property="og:description" content="3200+ prestataires pour votre animal en France, Suisse et Belgique">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Auth Overlay -->
+<div id="auth-overlay" class="auth-container">
+    <div class="glass-card" style="width: 100%; text-align: center; max-width: 400px; padding: 40px 20px;">
+        <i data-lucide="paw-print" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+        <h1 style="font-size: 2rem; margin-bottom: 10px; color: var(--text-main);">Paws & Mates</h1>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Rencontrez, Gardez, Partagez.</p>
+        
+        <input type="email" id="auth-email" class="search-bar" placeholder="Votre email" style="margin-bottom: 15px;">
+        <input type="password" id="auth-password" class="search-bar" placeholder="Mot de passe" style="margin-bottom: 20px;">
+        
+        <button id="btn-login" class="primary-btn" style="width: 100%; margin-bottom: 10px;">Se connecter</button>
+        <button id="btn-signup" class="secondary-btn" style="width: 100%;">Créer un compte</button>
+        <p id="auth-error" style="color: #f87171; margin-top: 15px; font-size: 0.9rem;"></p>
+    </div>
+</div>
+
+<!-- Profile Creation Overlay -->
+<div id="profile-overlay" class="auth-container hidden">
+    <div class="glass-card" style="width: 100%; text-align: center; max-width: 400px; padding: 40px 20px;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 20px; color: var(--text-main);">Créons votre profil</h2>
+        
+        <input type="text" id="profile-human-name" class="search-bar" placeholder="Votre prénom" style="margin-bottom: 15px;">
+        <input type="text" id="profile-pet-name" class="search-bar" placeholder="Nom de votre animal" style="margin-bottom: 15px;">
+        <select id="profile-pet-type" class="search-bar" style="margin-bottom: 15px;">
+            <option value="chien">Chien 🐕</option>
+            <option value="chat">Chat 🐈</option>
+            <option value="autre">Autre 🐢</option>
+        </select>
+        <select id="profile-energy" class="search-bar" style="margin-bottom: 15px;">
+            <option value="calme">Plutôt Canapé 🛋️</option>
+            <option value="modere">Balade du Dimanche 🚶</option>
+            <option value="actif">Randonneur Extrême 🏃</option>
+        </select>
+        <input type="text" id="profile-activities" class="search-bar" placeholder="Activités (ex: Paris, Canicross, Forêt...)" style="margin-bottom: 15px;">
+        <textarea id="profile-bio" class="search-bar" placeholder="Une petite description..." rows="3" style="margin-bottom: 20px; border-radius: 12px; resize: none;"></textarea>
+        
+        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; background: rgba(74, 222, 128, 0.1); padding: 10px; border-radius: 12px; border: 1px solid var(--primary);">
+            <input type="checkbox" id="profile-is-vet" style="width: 20px; height: 20px;">
+            <label for="profile-is-vet" style="font-weight: 600; color: var(--primary-dark);">Je suis Vétérinaire (Pro)</label>
+        </div>
+
+        <button id="btn-save-profile" class="primary-btn" style="width: 100%;">Enregistrer & Commencer</button>
+        <p id="profile-error" style="color: #f87171; margin-top: 15px; font-size: 0.9rem;"></p>
+    </div>
+</div>
+
+<div id="app" class="hidden">
+    <!-- Header -->
+    <header class="header">
+        <h1 id="header-title">Paws & Mates</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content" style="position: relative;">
+        
+        <!-- View 1: MatchMaker (Rencontres) -->
+        <section id="view-match" class="view-section" style="position: absolute; top: 10px; left: 20px; right: 20px; bottom: 100px;">
+            <div class="match-card" id="match-card" style="height: 100%;">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&q=80&w=800" alt="Dog Profile" class="match-img" id="match-img">
+                <div class="match-info">
+                    <div id="match-tags" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <!-- Tags injected via JS -->
+                    </div>
+                    <h2 id="match-name" style="color: white; margin-bottom: 5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5);">Max & Sophie, 26</h2>
+                    <p id="match-desc" style="color: rgba(255,255,255,0.9); text-shadow: 1px 1px 3px rgba(0,0,0,0.5); font-size: 0.95rem;">Golden Retriever hyperactif. On cherche des copains pour courir au parc ! 🐕</p>
+                </div>
+            </div>
+            <div class="match-actions" style="position: absolute; bottom: -20px; left: 0; right: 0;">
+                <button class="action-btn dislike" id="btn-dislike"><i data-lucide="x"></i></button>
+                <button class="action-btn superlike"><i data-lucide="star"></i></button>
+                <button class="action-btn like" id="btn-like"><i data-lucide="heart"></i></button>
+            </div>
+        </section>
+
+        <!-- View 2: PetBNB (Garde d'animaux) -->
+        <section id="view-petbnb" class="view-section hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 class="section-title" style="margin-bottom: 0;">Garde (PetBNB)</h2>
+                <button id="btn-add-petbnb" class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem;">+ Proposer</button>
+            </div>
+            <input type="text" class="search-bar" placeholder="Chercher une garde, une nounou...">
+            <div id="petbnb-list">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- View 3: Directory (Lieux & Activités) -->
+        <section id="view-directory" class="view-section hidden">
+            <h2 class="section-title">Prestataires Animaliers</h2>
+            <!-- Filtres -->
+            <div style="display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap">
+                <select id="dir-country-filter" class="search-bar" style="flex:1;min-width:120px;margin-bottom:0">
+                    <option value="">🌍 Tous les pays</option>
+                    <option value="France">🇫🇷 France</option>
+                    <option value="Suisse">🇨🇭 Suisse</option>
+                    <option value="Belgique">🇧🇪 Belgique</option>
+                    <option value="Luxembourg">🇱🇺 Luxembourg</option>
+                </select>
+                <select id="dir-cat-filter" class="search-bar" style="flex:1;min-width:130px;margin-bottom:0">
+                    <option value="">🐾 Toutes catégories</option>
+                    <option value="veterinaire">🩺 Vétérinaire</option>
+                    <option value="toiletteur">✂️ Toiletteur</option>
+                    <option value="dog-sitter">🏠 Dog Sitter</option>
+                    <option value="dresseur">🎓 Dresseur</option>
+                    <option value="pension">🛏️ Pension</option>
+                    <option value="comportementaliste">🧠 Comportementaliste</option>
+                    <option value="nutritionniste">🥗 Nutritionniste</option>
+                    <option value="osteopathe">💆 Ostéopathe</option>
+                </select>
+                <button id="dir-search-btn" class="primary-btn" style="padding:10px 16px;margin-bottom:0">Rechercher</button>
+            </div>
+            <div id="directory-list">
+                <!-- Chargé via API -->
+            </div>
+        </section>
+
+        <!-- View 5: Messages -->
+        <section id="view-messages" class="view-section hidden">
+            <h2 class="section-title">Messagerie</h2>
+            <div id="messages-list">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- View 4: Santé (Télé-Vétérinaire) -->
+        <section id="view-health" class="view-section hidden">
+            <div style="background: linear-gradient(135deg, #fecdd3, #fda4af); padding: 20px; border-radius: var(--radius-lg); margin-bottom: 20px; color: #881337; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 1.4rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px;"><i data-lucide="stethoscope"></i> Besoin d'un avis médical ?</h2>
+                <p style="font-size: 0.9rem; margin-bottom: 15px;">Prenez rendez-vous en vidéo avec un vétérinaire certifié. Le triage rapide qui vous évite des frais d'urgences inutiles.</p>
+            </div>
+            
+            <h3 style="margin-bottom: 15px; color: var(--text-main);">Vétérinaires Disponibles</h3>
+            <div id="vet-list">
+                <!-- Vets injected via JS -->
+            </div>
+        </section>
+
+        <!-- View 5: Marketplace (Boutique / Affiliation) -->
+        <section id="view-shop" class="view-section hidden">
+            <h2 class="section-title" style="display: flex; align-items: center; justify-content: space-between;">
+                Les Indispensables
+                <i data-lucide="shopping-bag" style="color: var(--primary);"></i>
+            </h2>
+            
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Sélection des meilleurs produits testés et approuvés par la communauté Paws & Mates.</p>
+            
+            <!-- Product 1 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <div style="position: relative;">
+                    <img src="https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                    <span style="position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 0.8rem;">-30%</span>
+                </div>
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Lit Orthopédique Apaisant</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Réduit l'anxiété de séparation et protège les articulations. Housse lavable.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">39,99€</span>
+                            <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.9rem; margin-left: 5px;">59,99€</span>
+                        </div>
+                        <a href="https://www.amazon.fr/MCPTSN-Dehoussable-Anti-D%C3%A9rapant-Orthopedique-Confortable/dp/B0BPMH7L7Z?tag=tony6974-21" target="_blank" style="text-decoration: none;">
+                            <button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Collier AirTag (Anti-Perte)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Ne perdez plus jamais votre chien. Collier ultra-résistant avec emplacement GPS.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">19,90€</span>
+                        </div>
+                        <a href="https://amzn.to/4sSBkdk" target="_blank" style="text-decoration: none;">
+                            <button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Housse Siège Auto Premium</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Fini les poils et la boue dans la voiture après la balade en forêt.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">24,50€</span>
+                        </div>
+                        <a href="https://www.amazon.fr/s?k=housse+voiture+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;">
+                            <button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <div style="position: relative;">
+                    <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                </div>
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Gamelle Anti-Glouton</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Améliore la digestion et évite les vomissements. Recommandé par les vétérinaires.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">14,90€</span>
+                        </div>
+                        <a href="https://www.amazon.fr/s?k=gamelle+anti+glouton+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;">
+                            <button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 5 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Tapis de Fouille (Snuffle Mat)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Épuise l'énergie mentale de votre chien en 15 min de recherche de friandises.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">22,00€</span>
+                        </div>
+                        <a href="https://www.amazon.fr/s?k=tapis+de+fouille+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;">
+                            <button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nouvelle Section Santé & Bien-être -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--primary-dark); display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="leaf" style="width: 20px; height: 20px;"></i> Santé & Soins Vétérinaires
+            </h3>
+
+            <!-- Product 6 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1605634563445-56554dc7bfa2?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Huile de CBD Vétérinaire (5%)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Le remède naturel n°1 contre l'anxiété sévère, les phobies et les douleurs articulaires.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">34,90€</span></div>
+                        <a href="https://www.amazon.fr/s?k=huile+cbd+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 7 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Baume Réparateur Coussinets</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Crème bio à la cire d'abeille pour soigner les craquelures dues au goudron chaud ou au sel marin.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">16,50€</span></div>
+                        <a href="https://www.amazon.fr/s?k=baume+coussinet+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 8 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Complément Articulaire (Chondroïtine)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Prévention de l'arthrose et renforcement des cartilages pour les chiens âgés ou sportifs.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">28,90€</span></div>
+                        <a href="https://www.amazon.fr/s?k=complement+articulaire+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 9 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Diffuseur Phéromones Apaisantes</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Idéal pour calmer le stress lors de déménagements, orages ou feux d'artifice.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">29,99€</span></div>
+                        <a href="https://www.amazon.fr/s?k=diffuseur+pheromones+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 10 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Dentifrice Enzymatique Pro</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Détruit le tartre sans brossage. Évite les détartrages sous anesthésie coûteux chez le vétérinaire.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">12,50€</span></div>
+                        <a href="https://www.amazon.fr/s?k=dentifrice+enzymatique+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nouvelle Section Lifestyle & Pratique -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--primary-dark); display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="sun" style="width: 20px; height: 20px;"></i> Pratique & Lifestyle
+            </h3>
+
+            <!-- Product 11 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Gourde 3-en-1 de Randonnée</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Gourde, distributeur de croquettes et pelle à déjections. L'outil suisse de la balade.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">18,90€</span></div>
+                        <a href="https://www.amazon.fr/s?k=gourde+chien+promenade&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 12 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Tapis Rafraîchissant Été</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Gel auto-réfrigérant activé par la pression du chien. Indispensable pendant la canicule.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">25,00€</span></div>
+                        <a href="https://www.amazon.fr/s?k=tapis+rafraichissant+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 13 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1587559070757-f72a388edbba?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Brosse de Massage Silicone</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Retire les poils morts tout en massant la peau. Fait de la douche un moment de plaisir.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">11,90€</span></div>
+                        <a href="https://www.amazon.fr/s?k=brosse+massage+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 14 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Gilet de Flottaison (Sauvetage)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Sécurité absolue pour la mer ou les piscines. Permet au chien de nager sans épuisement.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">32,90€</span></div>
+                        <a href="https://www.amazon.fr/s?k=gilet+sauvetage+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product 15 -->
+            <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 20px;">
+                <img src="https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&fit=crop&q=80&w=600" style="width: 100%; height: 200px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h3 style="margin-bottom: 5px; font-size: 1.1rem;">Shampoing Sec à l'Aloe Vera</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Neutralise les mauvaises odeurs en 2 min sans eau. Bio et respectueux du pH de la peau.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><span style="font-weight: 800; font-size: 1.3rem; color: var(--text-main);">13,50€</span></div>
+                        <a href="https://www.amazon.fr/s?k=shampoing+sec+chien&tag=tony6974-21" target="_blank" style="text-decoration: none;"><button class="primary-btn" style="padding: 8px 15px; font-size: 0.9rem; background: #f59e0b;">Voir l'offre</button></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="navbar">
+        <div class="nav-item active" data-view="match">
+            <i data-lucide="sparkles"></i>
+            <span>Rencontres</span>
+        </div>
+        <div class="nav-item" data-view="petbnb">
+            <i data-lucide="home"></i>
+            <span>PetBNB</span>
+        </div>
+        <div class="nav-item" data-view="directory">
+            <i data-lucide="map-pin"></i>
+            <span>Lieux</span>
+        </div>
+        <div class="nav-item" data-view="messages">
+            <i data-lucide="message-circle"></i>
+            <span>Messages</span>
+        </div>
+        <div class="nav-item" data-view="health" style="color: #f43f5e;">
+            <i data-lucide="heart-pulse"></i>
+            <span style="font-weight: 700;">Santé</span>
+        </div>
+        <div class="nav-item" data-view="shop">
+            <i data-lucide="shopping-bag"></i>
+            <span>Boutique</span>
+        </div>
+    </nav>
+</div>
+
+<!-- Chat Window Overlay -->
+<div id="chat-overlay" class="auth-container hidden" style="align-items: flex-end; padding: 0;">
+    <div class="glass-card" style="width: 100%; height: 90vh; max-width: 480px; border-radius: 40px 40px 0 0; display: flex; flex-direction: column; padding: 0;">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+            <h3 id="chat-header-name" style="margin: 0;">...</h3>
+            <button id="btn-close-chat" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
+        </div>
+        <div id="chat-messages" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+            <!-- Messages go here -->
+        </div>
+        <div style="padding: 15px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px;">
+            <input type="text" id="chat-input" class="search-bar" placeholder="Écrivez un message..." style="margin-bottom: 0;">
+            <button class="primary-btn" style="border-radius: 50%; width: 50px; height: 50px; padding: 0; display: flex; justify-content: center; align-items: center;"><i data-lucide="send"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Add PetBNB Overlay -->
+<div id="add-petbnb-overlay" class="auth-container hidden">
+    <div class="glass-card" style="width: 100%; max-width: 400px; padding: 30px 20px;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 20px;">Proposer une Garde</h2>
+        <input type="text" id="petbnb-title" class="search-bar" placeholder="Titre (ex: Maison avec jardin)" style="margin-bottom: 15px;">
+        <input type="number" id="petbnb-price" class="search-bar" placeholder="Prix par nuit (€)" style="margin-bottom: 15px;">
+        <select id="petbnb-tag" class="search-bar" style="margin-bottom: 15px;">
+            <option value="Chiens acceptés">Chiens acceptés</option>
+            <option value="Spécial Chats">Spécial Chats</option>
+            <option value="Premium">Pension Professionnelle</option>
+        </select>
+        <button id="btn-submit-petbnb" class="primary-btn" style="width: 100%; margin-bottom: 10px;">Publier l'annonce</button>
+        <button id="btn-cancel-petbnb" class="secondary-btn" style="width: 100%;">Annuler</button>
+    </div>
+</div>
+
+<!-- Premium Upsell Overlay -->
+<div id="premium-overlay" class="auth-container hidden" style="background: rgba(0,0,0,0.8);">
+    <div class="glass-card" style="width: 100%; max-width: 400px; padding: 30px 20px; text-align: center; background: linear-gradient(135deg, #fff, #f0fdf4);">
+        <i data-lucide="crown" style="font-size: 4rem; color: #fbbf24; margin-bottom: 15px;"></i>
+        <h2 style="font-size: 1.8rem; margin-bottom: 10px; color: var(--text-main);">Paws Premium</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">Passez Premium pour débloquer le chat illimité avec tous les hôtes PetBNB sans aucune commission, ainsi que les swipes illimités !</p>
+        <a href="https://buy.stripe.com/bJebJ33xRdHf6Yh6iNc7u00" target="_blank" style="text-decoration: none;">
+            <button class="primary-btn" style="width: 100%; margin-bottom: 15px; background: linear-gradient(45deg, #fbbf24, #f59e0b);">S'abonner (6,99€/mois)</button>
+        </a>
+        <button id="btn-close-premium" class="secondary-btn" style="width: 100%; border: none;">Plus tard</button>
+    </div>
+</div>
+
+<!-- Agenda / Booking Overlay -->
+<div id="agenda-overlay" class="auth-container hidden" style="background: rgba(0,0,0,0.8);">
+    <div class="glass-card" style="width: 100%; max-width: 400px; padding: 25px 20px; background: #fff;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="font-size: 1.3rem; color: var(--text-main);">Prendre RDV en Visio</h2>
+            <button id="btn-close-agenda" style="background: none; border: none; cursor: pointer; color: var(--text-muted);"><i data-lucide="x"></i></button>
+        </div>
+        
+        <!-- Doctolib Style Calendar -->
+        <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none;">
+            <div style="min-width: 80px; text-align: center; padding: 10px; background: var(--primary-dark); color: white; border-radius: 12px; font-weight: bold;">
+                <div style="font-size: 0.8rem; text-transform: uppercase;">Auj.</div>
+                <div style="font-size: 1.2rem;">22</div>
+            </div>
+            <div style="min-width: 80px; text-align: center; padding: 10px; background: #f1f5f9; color: var(--text-main); border-radius: 12px; font-weight: bold;">
+                <div style="font-size: 0.8rem; text-transform: uppercase;">Demain</div>
+                <div style="font-size: 1.2rem;">23</div>
+            </div>
+            <div style="min-width: 80px; text-align: center; padding: 10px; background: #f1f5f9; color: var(--text-main); border-radius: 12px; font-weight: bold;">
+                <div style="font-size: 0.8rem; text-transform: uppercase;">Jeu</div>
+                <div style="font-size: 1.2rem;">24</div>
+            </div>
+        </div>
+
+        <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-muted);">Créneaux disponibles</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 25px;">
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">14:00</button>
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">14:30</button>
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">15:00</button>
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">16:30</button>
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">17:00</button>
+            <button class="secondary-btn slot-btn" style="padding: 8px; font-size: 0.9rem; border-color: #cbd5e1; color: var(--text-main);">18:00</button>
+        </div>
+    </div>
+</div>
+
+<!-- Visio Payment Overlay -->
+<div id="visio-payment-overlay" class="auth-container hidden" style="background: rgba(0,0,0,0.8);">
+    <div class="glass-card" style="width: 100%; max-width: 400px; padding: 30px 20px; text-align: center; background: #fff;">
+        <i data-lucide="video" style="font-size: 3rem; color: #f43f5e; margin-bottom: 15px;"></i>
+        <h2 style="font-size: 1.5rem; margin-bottom: 10px; color: var(--text-main);">Confirmer le RDV</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 0.95rem;">La consultation vidéo avec ce vétérinaire coûte 29€. (Gratuit si vous avez une assurance partenaire).</p>
+        
+        <button id="btn-start-visio-demo" class="primary-btn" style="width: 100%; margin-bottom: 15px; background: #f43f5e;">Payer 29€ & Valider</button>
+        
+        <p style="font-size: 0.8rem; color: var(--primary-dark); font-weight: bold; margin-bottom: 15px; cursor: pointer;">J'ai l'assurance Santévet / Bulle Bleue</p>
+        
+        <button id="btn-close-visio-payment" class="secondary-btn" style="width: 100%; border: none;">Annuler</button>
+    </div>
+</div>
+
+<!-- Visio Call Overlay (The Fake Video Room) -->
+<div id="visio-room-overlay" class="auth-container hidden" style="background: #111827; padding: 0;">
+    <div style="width: 100%; height: 100%; max-width: 480px; position: relative; display: flex; flex-direction: column;">
+        
+        <!-- Big Video (The Vet) -->
+        <img src="https://images.unsplash.com/photo-1594824436951-7f12bc58fa8e?auto=format&fit=crop&q=80&w=800" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;" alt="Vet Video">
+        
+        <!-- Small Video (The User) -->
+        <div style="position: absolute; top: 20px; right: 20px; width: 100px; height: 140px; background: #000; border-radius: 12px; border: 2px solid white; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+            <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&q=80&w=300" style="width: 100%; height: 100%; object-fit: cover;" alt="My Camera">
+        </div>
+
+        <!-- Top Info Bar -->
+        <div style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px; color: white; display: flex; align-items: center; gap: 8px;">
+            <div style="width: 10px; height: 10px; background: #ef4444; border-radius: 50%; animation: pulse 1.5s infinite;"></div>
+            <span>02:14</span>
+        </div>
+
+        <!-- Call Controls -->
+        <div style="position: absolute; bottom: 40px; left: 0; right: 0; display: flex; justify-content: center; gap: 20px;">
+            <button class="action-btn" style="background: rgba(255,255,255,0.2); color: white; border: none;"><i data-lucide="mic"></i></button>
+            <button class="action-btn" style="background: rgba(255,255,255,0.2); color: white; border: none;"><i data-lucide="video"></i></button>
+            <button id="btn-end-call" class="action-btn" style="background: #ef4444; color: white; border: none; transform: scale(1.1);"><i data-lucide="phone-off"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Initialize Icons -->
+<script>
+    lucide.createIcons();
+</script>
+<script type="module" src="app.js"></script>
+<script>
+    // Initialisation lucide après chargement dynamique
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => lucide.createIcons(), 300));
+</script>
+</body>
+</html>
